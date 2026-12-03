@@ -1,0 +1,88 @@
+name: Release ZXP
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package-and-release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run tests
+        run: npm test && npm run check
+
+      - name: Stage runtime CEP files
+        run: |
+          rm -rf _zxp_build
+          mkdir -p _zxp_build/staging/CSXS
+          cp CSXS/manifest.xml _zxp_build/staging/CSXS/manifest.xml
+          cp -R assets client host lib _zxp_build/staging/
+          find _zxp_build/staging -name '.DS_Store' -delete
+
+      - name: Download Adobe ZXPSignCmd
+        run: |
+          curl -fsSL -o _zxp_build/ZXPSignCmd.exe \
+            https://raw.githubusercontent.com/Adobe-CEP/CEP-Resources/master/ZXPSignCMD/4.1.103/win64/ZXPSignCmd.exe
+
+      - name: Package and sign ZXP
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="v$(node -p "require('./package.json').version")"
+          fi
+          VER="${TAG#v}"
+          OUT="MoaType-${VER}.zxp"
+          echo "RELEASE_TAG=${TAG}" >> "${GITHUB_ENV}"
+          echo "ZXP_FILE=${OUT}" >> "${GITHUB_ENV}"
+
+          ./_zxp_build/ZXPSignCmd.exe -selfSignedCert KR Seoul Hwipping MoaType moatype-self-cert _zxp_build/cert.p12
+          if ! ./_zxp_build/ZXPSignCmd.exe -sign _zxp_build/staging "_zxp_build/${OUT}" _zxp_build/cert.p12 moatype-self-cert -tsa http://timestamp.digicert.com; then
+            if ! ./_zxp_build/ZXPSignCmd.exe -sign _zxp_build/staging "_zxp_build/${OUT}" _zxp_build/cert.p12 moatype-self-cert -tsa http://timestamp.sectigo.com; then
+              ./_zxp_build/ZXPSignCmd.exe -sign _zxp_build/staging "_zxp_build/${OUT}" _zxp_build/cert.p12 moatype-self-cert
+            fi
+          fi
+          ./_zxp_build/ZXPSignCmd.exe -verify "_zxp_build/${OUT}" -certinfo
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > _zxp_build/release-notes.md <<'EOF'
+          ## MoaType (Adobe After Effects 2023+ CEP Extension)
+
+          ### 한국어 설치 안내
+          1. 아래 에셋에서 `.zxp` 파일을 다운로드합니다.
+          2. ZXP 설치 프로그램([aescripts ZXP/UXP Installer](https://aescripts.com/learn/zxp-installer/), [Anastasiy's Extension Manager](https://install.anastasiy.com/), 또는 [ZXPInstaller](https://zxpinstaller.com/))에 `.zxp` 파일을 드래그 앤 드롭하여 설치합니다.
+          3. After Effects를 재시작하고 **창 > 확장 > MoaType**에서 실행합니다.
+
+          ### English Installation Guide
+          1. Download the `.zxp` asset below.
+          2. Install it with a ZXP installer utility ([aescripts ZXP/UXP Installer](https://aescripts.com/learn/zxp-installer/), [Anastasiy's Extension Manager](https://install.anastasiy.com/), or [ZXPInstaller](https://zxpinstaller.com/)).
+          3. Restart After Effects and open **Window > Extensions > MoaType**.
+          EOF
+
+          if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+            gh release upload "${RELEASE_TAG}" "_zxp_build/${ZXP_FILE}" --clobber
+          else
+            gh release create "${RELEASE_TAG}" "_zxp_build/${ZXP_FILE}" \
+              --title "MoaType ${RELEASE_TAG}" \
+              --notes-file _zxp_build/release-notes.md
+          fi
