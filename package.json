@@ -1,9 +1,13 @@
 {
   "name": "moatype-ae-script",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
-  "description": "MoaType — Korean 2-beolsik typing animation and keystroke sound ScriptUI panel for Adobe After Effects",
+  "description": "MoaType — Korean 2-beolsik typing animation and keystroke sound CEP extension for Adobe After Effects 2023+",
   "scripts": {
-    "test": "node tests/hangul-engine.test.js"
+    "test": "node tests/hangul-engine.test.js && node tests/host-logic.test.js",
+    "check": "node --check client/cep-bridge.js && node --check client/app.js && node --check < host/moatype-host.jsx && node --check < lib/hangul-engine.jsxinc && node --check scripts/generate-sounds.js && node --check tests/hangul-engine.test.js && node --check tests/host-logic.test.js && node --check < tests/after-effects-smoke.jsx && bash -n scripts/link-cep.sh",
+    "dev:link": "bash scripts/link-cep.sh link",
+    "dev:unlink": "bash scripts/link-cep.sh unlink",
+    "dev:status": "bash scripts/link-cep.sh status"
   }
 }

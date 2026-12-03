@@ -1,93 +1,153 @@
-# MoaType for After Effects
+# MoaType for After Effects (CEP)
 
-표준 두벌식 한글 입력 과정을 Source Text 키프레임으로 만들고, 입력 시점에 키보드 사운드와 커서를 자동 생성하는 Adobe After Effects ScriptUI 패널입니다.
+[한국어](#한국어) · [English](#english)
 
-## 주요 기능
+---
 
-- 실제 두벌식 조합 상태 생성: `한글` → `ㅎ → 하 → 한 → 한ㄱ → 한그 → 한글`
-- 복합 모음, 쌍자음, 겹받침과 다음 음절로 넘어가는 조합 처리
-- 균등·일반적인 타이핑·자연스러운·신중한 타이핑·독수리타법·빠른 채팅 프리셋
-- 프레임레이트 정렬, 속도 배율, 랜덤 편차, 재현 가능한 랜덤 시드
-- 일반 키 사운드 3종 무작위 교대 및 Space·Enter 전용 사운드
-- 사운드 볼륨과 피치 편차
-- 없음·막대·블록·밑줄·사용자 지정 커서, 깜빡임 및 종료 표시 방식
-- 예상 길이, 프리셋 JSON 가져오기·내보내기
-- 현재 재생헤드부터 시작하는 새 레이어 생성과 단일 Undo 그룹
-- 선택한 텍스트 레이어의 내용·서체·문단·박스 텍스트·Transform 설정을 기준으로 생성
-- 기존 `MoaType Text`(및 기존 `KTYPE Text`) 레이어에 속도·커서·사운드 옵션을 다시 반영
+## 한국어
 
-## 설치
+표준 두벌식 한글 조합 과정을 레이어 마커와 표현식으로 구현하고, 마커 타이밍에 맞춘 커서·키보드 사운드를 자동 생성하는 **Adobe After Effects 2023+ (v23.0 이상)** CEP 확장 패널입니다.
 
-1. After Effects를 종료합니다.
-2. [MoaType.jsx](./MoaType.jsx)와 [lib](./lib) 폴더를 함께 After Effects의 `Scripts/ScriptUI Panels` 폴더에 복사합니다.
-   - macOS: `/Applications/Adobe After Effects <버전>/Scripts/ScriptUI Panels/`
-   - Windows: `C:\Program Files\Adobe\Adobe After Effects <버전>\Support Files\Scripts\ScriptUI Panels\`
-3. After Effects를 다시 실행합니다.
-4. `환경 설정 > 스크립팅 및 표현식`에서 스크립트의 파일 쓰기 접근을 허용합니다.
-5. `창 > MoaType.jsx`를 열어 원하는 위치에 도킹합니다.
+### 주요 기능
 
-`lib/hangul-engine.jsxinc`는 패널 파일 기준 `lib` 하위 경로에 있어야 합니다.
+- **실제 두벌식 한글 조합**: `한글` → `ㅎ → 하 → 한 → 한ㄱ → 한그 → 한글` 등 복합 모음, 쌍자음, 겹받침, 연음 분해/조합 지원
+- **마커 기반 3레이어 구조**:
+  - `MoaType Text`: 0-키프레임 Source Text 표현식 + 레이어 마커(`mt_i`, `mt_c`, `mt_k`)로 동작해 타임라인에서 마커를 드래그해 타이밍을 자유롭게 수정 가능
+  - `MoaType Cursor`: 텍스트 레이어에 종속된 프리컴프(`collapseTransformation` + `Fill` 이펙트). 막대(`|`), **색상 반전 블록(`▌`)**, 밑줄(`_`), 사용자 지정 기호 지원 및 한글 조합(IME) 규칙 반영
+  - `MoaType Sounds`: 각 입력 이벤트별 1:1 오디오 레이어가 마커 타이밍에 맞춰 자동 정렬 (타자기·기계식·아이폰·노트북 내장 팩 및 사용자 WAV/MP3/M4A 5슬롯 지원)
+- **리듬 및 속도 조절**: 6종 프리셋(균등·일반적인 타이핑·자연스러운·신중한 타이핑·독수리타법·빠른 채팅), `1×` 중심 로그 스케일 속도 슬라이더(`0.1×–10×`), 랜덤 편차·재현 시드
+- **한/영 전환 및 업데이트**: 정보 탭에서 **한국어 / English** 즉시 전환, 시작 시 및 수동(`↻`) GitHub Releases 최신 버전 확인
 
-작업 인계 및 변경 내역은 [작업 인계 문서](./docs/CONTINUATION.md)와 [변경 이력](./docs/CHANGELOG.md)을 참고하세요.
+### 요구 사양
 
-## 사용법
+- Adobe After Effects CC 2023 (v23.0) 이상 (macOS / Windows, CEP 11.0+)
 
-1. 컴포지션을 열고 타이핑을 시작할 시간으로 Current Time Indicator를 이동합니다.
-2. 타이핑할 내용이 들어 있는 텍스트 레이어를 선택합니다. 서체·크기·색상·문단·박스 텍스트·Transform 설정도 이 레이어를 기준으로 복사됩니다.
-3. 타이밍 프리셋·속도·편차·시드를 설정합니다.
-4. 필요하면 일반 키 3개, Space, Enter 오디오 파일을 지정합니다. 모든 파일을 비워 두면 텍스트만 생성됩니다.
-5. 커서 모양(기본값은 `없음`)과 사운드 사용 여부를 고른 뒤 `생성`을 누릅니다.
-6. 이미 생성된 `MoaType Text`(또는 기존 `KTYPE Text`) 레이어를 선택한 상태에서 속도·커서·사운드 설정을 바꾸고 `옵션 반영`을 누르면 기존 텍스트·커서·사운드가 함께 갱신됩니다.
+### 설치 방법
 
-생성 결과는 다음과 같이 정리됩니다. 두 레이어 모두 컴포지션 전체 길이를 유지하며, 재생헤드 이전에는 텍스트가 비어 있습니다.
+최신 `.zxp` 파일은 [GitHub Releases](https://github.com/Hwipping/moatype-ae-script/releases/latest)에서 다운로드하세요.
 
-- 메인 컴포지션: `MoaType Text`, 눈동자가 꺼진 `MoaType Sounds`
-- 프로젝트 패널: `MoaType Sounds` 폴더 안의 `MoaType_Sound_<ID>` 프리컴프
-- 사운드 프리컴프 내부: 실제 입력 이벤트별 오디오 레이어
+#### 방법 1. ZXP 설치 프로그램 사용 (권장)
 
-선택한 원본 텍스트 레이어를 수정하거나 교체하지 않고 항상 새 `MoaType Text` 레이어를 만듭니다. 생성이 완료되면 원본 텍스트 레이어의 눈동자를 끄며, 레이어 자체는 유지합니다.
+아래 ZXP 설치 도구 중 하나를 설치해 실행한 뒤, 다운로드한 `MoaType-1.2.0.zxp` 파일을 창에 드래그 앤 드롭(또는 더블클릭)합니다.
 
-## 타이밍 프리셋
+- **[aescripts + aeplugins ZXP/UXP Installer](https://aescripts.com/learn/zxp-installer/)** (권장 · macOS / Windows)
+- **[Anastasiy's Extension Manager](https://install.anastasiy.com/)** (macOS / Windows)
+- **[ZXPInstaller](https://zxpinstaller.com/)** (오픈소스 · macOS / Windows)
 
-| 프리셋 | 용도 |
-|---|---|
-| 균등 | 자음·모음·공백·기호를 포함한 모든 개별 입력 이벤트를 같은 프레임 간격으로 배치합니다. `편차`와 `랜덤 시드`를 무시합니다. |
-| 일반적인 타이핑 | 음절 내부는 빠르게 이어가고, 모든 공백 뒤에 짧은 휴지를 둡니다. |
-| 자연스러운 | 입력은 연속된 덩어리로 이어가며, 공백 뒤 휴지는 약 35% 확률로만 길게 만듭니다. |
-| 신중한 타이핑 | 전체 속도가 느리고 모든 공백·문장부호·Enter 뒤에 비교적 긴 휴지를 둡니다. |
-| 독수리타법 | 전체 속도가 느리고 키 간 편차가 크며, 공백 뒤 휴지도 불규칙하게 넣습니다. |
-| 빠른 채팅 | 음절 내부와 단어 경계를 가장 빠르게 이어가며 문장부호와 Enter도 짧게 처리합니다. |
+설치 후 After Effects를 재시작하고 **창 > 확장 > MoaType**(`Window > Extensions > MoaType`)에서 패널을 엽니다.
 
-`속도`는 모든 프리셋의 전체 배율입니다. `편차`는 균등을 제외한 프리셋의 키 간 변동 폭이며, `랜덤 시드`는 편차와 자연스러운 공백 휴지 선택을 재현합니다. 간격은 컴포지션 프레임레이트에 맞춰 반올림되며 모든 입력 이벤트 사이에 최소 1프레임을 둡니다.
+#### 방법 2. 수동 압축 해제 설치
 
-이 구성은 한국어 키스트로크 로깅 연구에서 보고된 어절 경계 휴지, 단어 내부보다 경계에서 상대적으로 많은 휴지, 휴지 없이 이어지는 연속 입력 단위를 참고한 영상용 모델입니다. 연구 결과가 모든 한국어 모어 화자의 타이핑 속도를 정의하는 표준값은 아니므로, 절대적인 평균 속도보다 서로 다른 입력 습관이 구분되도록 설계했습니다.
+1. 다운로드한 `MoaType-1.2.0.zxp` 파일의 확장자를 `.zip`으로 변경하고 압축을 풉니다. (`META-INF/signatures.xml` 포함 전체 유지)
+2. 압축을 푼 폴더 이름을 `com.moatype.panel`로 지정하고 아래 경로에 복사합니다.
+   - **macOS (현재 사용자)**: `~/Library/Application Support/Adobe/CEP/extensions/com.moatype.panel`
+   - **macOS (전체 사용자)**: `/Library/Application Support/Adobe/CEP/extensions/com.moatype.panel`
+   - **Windows (현재 사용자)**: `%APPDATA%\Adobe\CEP\extensions\com.moatype.panel`
+   - **Windows (전체 사용자)**: `C:\Program Files (x86)\Common Files\Adobe\CEP\extensions\com.moatype.panel`
+3. After Effects를 재시작한 뒤 **창 > 확장 > MoaType**으로 실행합니다.
 
-- [키스트로크 분석을 활용한 한국어 학습자의 실시간 쓰기 과정 연구](https://www.dbpia.co.kr/journal/detail?nodeId=T15736466)
-- [키스트로크 로깅 프로그램의 개발 및 활용](https://scholarworks.dongguk.edu/bitstream/sw.dongguk/26477/1/%EC%9D%BC%EB%B0%98%2005_%EA%B9%80%ED%98%9C%EC%97%B0%EC%99%B8%28%EC%B5%9C%EC%A2%85%29.pdf)
+#### 방법 3. 개발자 심볼릭 링크 연결 (macOS)
 
-## 개발 및 테스트
+저장소를 클론한 뒤 심볼릭 링크와 `PlayerDebugMode`를 한 번에 설정합니다.
 
-한글 조합과 타이밍 엔진은 After Effects API에서 분리되어 있습니다.
+```bash
+npm run dev:link
+```
+
+- 연결 상태 확인 / 해제: `npm run dev:status`, `npm run dev:unlink`
+- 패널 내 즉시 새로고침: 하단 `⋯` 메뉴 → `패널 새로고침 (Cmd+Shift+R)` 또는 플라이아웃 메뉴
+
+### 사용법
+
+1. 컴포지션을 열고 타이핑을 시작할 위치로 재생헤드(CTI)를 옮긴 뒤 텍스트 레이어를 선택합니다.
+2. **타이핑** 탭에서 프리셋·속도 배율·커서 모양(깜빡임 옵션 포함)·리듬 편차를 설정합니다.
+3. **사운드** 탭에서 내장 프리셋(타자기/기계식/아이폰/노트북) 또는 **커스텀** 5개 슬롯을 지정하고 볼륨·피치 편차를 맞춥니다.
+4. **생성**을 클릭하면 `MoaType Text`, `MoaType Cursor`, `MoaType Sounds` 레이어가 생성되고 원본 레이어는 눈만 꺼집니다.
+5. 수정 시에는 타임라인의 마커 위치를 직접 옮기거나, `MoaType Text` 레이어를 선택한 상태로 패널 옵션을 바꾸고 **옵션 반영**을 클릭하세요. (`MoaType Cursor` 색상은 이펙트 컨트롤의 `Fill` 색상으로 변경 가능)
+
+### 업데이트
+
+- 패널 실행 시 GitHub Releases에서 새 버전을 자동으로 확인하며, 업데이트가 있으면 **정보** 탭에 표시 점과 **업데이트** 버튼이 활성화됩니다.
+- **정보** 탭의 `↻` 버튼으로 언제든 수동 확인할 수 있으며, **업데이트**를 누르면 최신 `.zxp` 다운로드가 열립니다. 받은 `.zxp`를 ZXP Installer로 다시 설치한 뒤 After Effects를 재시작하세요.
+
+### 개발 및 테스트
 
 ```bash
 npm test
+npm run check
 ```
 
-테스트는 대표 단어, 혼합 문자열, NFD 한글, 이모지 그래프임 클러스터(피부색·국기·ZWJ·키캡), 전체 현대 한글 11,172음절 및 전이, 사운드 이벤트 분류, 랜덤 시드 재현성, 23.976fps/29.97fps 프레임 정렬, ES3 JSON 파서/직렬화를 검사합니다.
+---
 
-## 현재 제약
+## English
 
-- 커서는 Source Text 표현식으로 마지막에 붙기 때문에 본문과 같은 글꼴·색상을 사용합니다.
-- 사용자 지정 커서가 너무 넓으면 박스 텍스트의 마지막 줄바꿈에 영향을 줄 수 있습니다.
-- 피치 편차는 오디오 레이어의 Time Stretch를 이용하므로 큰 값을 주면 소리 길이도 달라집니다. 자연스러운 결과에는 `0–30 cent` 정도가 적합합니다.
-- AE 호스트 동작은 설치된 AE 버전·코덱에 영향을 받습니다. WAV 또는 AIFF 사용을 권장합니다.
+**MoaType** is an **Adobe After Effects 2023+ (v23.0+)** CEP extension that builds authentic Korean 2-beolsik Hangul typing animations, IME-aware cursors, and 1:1 synced keystroke sound layers driven by timeline layer markers.
 
-## Premiere Pro 확장
+### Key Features
 
-현재 구현은 AE 패널입니다. 다음 단계에서는 동일한 `hangul-engine.jsxinc`의 호스트 비종속 로직을 JavaScript 모듈로 옮겨 Premiere UXP 패널에서 재사용할 수 있습니다.
+- **Authentic 2-beolsik Hangul IME Composition**: Breaks down compound vowels, double consonants, and complex final consonants (`한글` → `ㅎ → 하 → 한 → 한ㄱ → 한그 → 한글`).
+- **Marker-Driven 3-Layer Architecture**:
+  - `MoaType Text`: 0-keyframe Source Text expression driven by `mt_i` / `mt_c` / `mt_k` layer markers — drag markers freely on the timeline to re-time keystrokes.
+  - `MoaType Cursor`: Parented precomp (`collapseTransformation` + editable `Fill` effect) supporting bar (`|`), **color-inverting block (`▌`)**, underline (`_`), and custom glyphs with IME composition positioning.
+  - `MoaType Sounds`: Per-keystroke audio layers aligned 1:1 to marker timings, with 4 built-in packs (Typewriter, Mechanical, iPhone, Laptop) plus 5 custom audio slots (`WAV`/`MP3`/`M4A` preview).
+- **Rhythm & Speed Controls**: 6 timing presets, center-anchored logarithmic `1×` speed multiplier (`0.1×–10×`), jitter, and reproducible seed.
+- **Bilingual UI & Updater**: Instant **한국어 / English** switcher in the **Info** tab, preset JSON import/export, and automatic GitHub Releases update check.
 
-권장 방식은 Premiere UXP가 입력 상태와 타이밍을 계산하고 MOGRT 및 사운드 클립을 타임라인에 삽입하는 구조입니다. Premiere 25.6 이상은 UXP와 `insertMogrtFromPath`를 제공하지만, MOGRT 텍스트 파라미터의 키프레임 지원 여부는 템플릿과 Premiere 버전별 PoC가 필요합니다.
+### Requirements
 
-- [Premiere UXP API](https://developer.adobe.com/premiere-pro/uxp/)
-- [Premiere SequenceEditor API](https://developer.adobe.com/premiere-pro/uxp/ppro_reference/classes/sequenceeditor/)
-- [Premiere의 MOGRT 설치와 사용](https://helpx.adobe.com/uk/premiere/desktop/add-text-images/use-motion-graphics-templates/where-do-i-get-motion-graphics-templates.html)
+- Adobe After Effects CC 2023 (v23.0) or later (macOS / Windows, CEP 11.0+)
+
+### Installation
+
+Download the latest `.zxp` package from [GitHub Releases](https://github.com/Hwipping/moatype-ae-script/releases/latest).
+
+#### Method 1. ZXP Installer App (Recommended)
+
+Install and open one of the ZXP installer utilities below, then drag and drop `MoaType-1.2.0.zxp` into the window (or double-click on Windows):
+
+- **[aescripts + aeplugins ZXP/UXP Installer](https://aescripts.com/learn/zxp-installer/)** (Recommended · macOS / Windows)
+- **[Anastasiy's Extension Manager](https://install.anastasiy.com/)** (macOS / Windows)
+- **[ZXPInstaller](https://zxpinstaller.com/)** (Open-source · macOS / Windows)
+
+Restart After Effects and open **Window > Extensions > MoaType**.
+
+#### Method 2. Manual Zip Extraction
+
+1. Rename `MoaType-1.2.0.zxp` to `MoaType-1.2.0.zip` and extract the archive (keep `META-INF/signatures.xml` intact).
+2. Place the extracted folder named `com.moatype.panel` into your Adobe CEP extensions directory:
+   - **macOS (Current user)**: `~/Library/Application Support/Adobe/CEP/extensions/com.moatype.panel`
+   - **macOS (System-wide)**: `/Library/Application Support/Adobe/CEP/extensions/com.moatype.panel`
+   - **Windows (Current user)**: `%APPDATA%\Adobe\CEP\extensions\com.moatype.panel`
+   - **Windows (System-wide)**: `C:\Program Files (x86)\Common Files\Adobe\CEP\extensions\com.moatype.panel`
+3. Restart After Effects and launch **Window > Extensions > MoaType**.
+
+#### Method 3. Developer Symlink (macOS)
+
+Clone this repository and link it directly with `PlayerDebugMode` enabled:
+
+```bash
+npm run dev:link
+```
+
+- Check or remove link: `npm run dev:status`, `npm run dev:unlink`
+- Hot reload panel & host JSX: `⋯` menu → `Reload Panel (Cmd+Shift+R)` or the panel flyout menu
+
+### Usage
+
+1. Open a composition, move the playhead (CTI) to the desired start time, and select a text layer.
+2. Configure preset, speed multiplier, cursor style/blink behavior, and rhythm jitter in the **Typing** tab.
+3. Choose a built-in sound pack or assign custom audio files in the **Sound** tab.
+4. Click **Generate** to create `MoaType Text`, `MoaType Cursor`, and `MoaType Sounds` (your original text layer stays preserved with visibility turned off).
+5. To adjust later, drag layer markers on the timeline or select `MoaType Text`, tweak options, and click **Apply Options**. (Cursor color can be changed anytime via the `Fill` effect on `MoaType Cursor`.)
+
+### Updating
+
+- MoaType checks GitHub Releases automatically on startup and shows an indicator dot on the **Info** tab when a newer release is available.
+- Open the **Info** tab, click `↻` to check manually, and click **Update** to download the latest `.zxp`. Install it with your ZXP Installer and restart After Effects.
+
+### Development & Tests
+
+```bash
+npm test
+npm run check
+```

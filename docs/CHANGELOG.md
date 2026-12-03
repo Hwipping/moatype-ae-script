@@ -1,5 +1,36 @@
 # MoaType 변경 이력
 
+## 2026-12-03 — 마커 기반 타이밍 · IME 반전 블록 커서 프리컴프 · 1:1 오디오 동기화
+
+### 엔진 및 아키텍처 (`lib/hangul-engine.jsxinc`, `host/moatype-host.jsx`)
+- **조합 상태 플래그 (`composing`)**: `Composer.prototype.isComposing()` 및 이벤트별 `composing` 상태를 추가해 현재 글자가 조합 중인지(박스를 글자 위에 유지할지, 공백/영문/줄바꿈 후 다음 칸으로 보낼지) 구분합니다.
+- **0-키프레임 마커 기반 `MoaType Text`**: `Source Text` 키프레임을 제거하고 레이어 마커(`mt_i`, `mt_c`, `mt_k`)와 O(1) 마커 표현식으로 구동하도록 전환했습니다. 프리-익스프레션 기본 `TextDocument`에 전체 원문이 유지되므로 폰트·크기·색상 일괄 수정이 가능하며, 기존 키프레임 기반 `MoaType Text`/`KTYPE Text`도 `옵션 반영` 시 자동 업그레이드됩니다.
+- **독립 `MoaType Cursor` 프리컴프**: `|` 막대·`▌` IME 반전 블록·`_` 밑줄·직접 입력 기호를 모두 `MoaType_Cursor_<ID>` 프리컴프(`Essential Properties` + `MoaType Target` Layer Control)로 통합 렌더링해 폰트 글리프 누락 문제를 해결했습니다.
+- **IME 조합 글자 반전 (`MoaType Invert`)**: `MoaType Text`에 `MoaType Invert` Text Animator를 추가해 `MoaType Cursor`가 활성 상태이고 반전 블록 모드(`Style == 2`)·보임(`Visible`)·조합 중(`Composing`)일 때만 마지막 조합 글자의 색상을 자동 반전합니다. 커서 레이어를 끄거나 삭제하면 반전도 자동 해제됩니다.
+- **1:1 마커-사운드 동기화 (방식 2)**: `MoaType Sounds` 프리컴프 내부의 순정 WAV 레이어를 유지한 채 각 이벤트 레이어를 마커 시점과 1:1로 맞춥니다. 타이밍 파라미터를 바꾸지 않고 `옵션 반영`을 실행하면 타임라인에서 수동으로 옮긴 마커 위치를 보존하면서 사운드만 1:1 재정렬하고, 사용자가 수동 추가한 오디오 레이어는 그대로 유지합니다.
+
+### UI 개선 (`client/`)
+- 커서 모양 선택을 드롭다운에서 원클릭 세그먼트 버튼(`없음`, `|`, `▌`, `_`, `직접`)으로 변경했습니다.
+- 사운드 탭에 내장 프리셋 4종(`타자기`, `기계식`, `아이폰`, `노트북`) + `커스텀` 세그먼트 버튼과 20개 내장 WAV(`assets/sounds/`) 및 프리셋 미리듣기를 추가했습니다.
+
+---
+
+## 2026-12-02 — AE 2023+ CEP 확장 전환 및 호스트 최적화 (v1.2.0)
+
+### CEP 확장 아키텍처 전환
+- ScriptUI(`MoaType.jsx`, `MoaTypeDebug.jsx`)를 제거하고 AE 2023(`23.0`) 이상 호환 CEP 11+ 확장(`CSXS/manifest.xml`, `.debug`, `client/`, `host/moatype-host.jsx`)으로 전환했습니다.
+- 외부 빌드 도구나 npm 의존성 없이 Chromium 88 호환 HTML/CSS/JS로 구성해 저장소를 CEP `extensions` 폴더에 심볼릭 링크(`npm run dev:link`)하면 수정 사항을 패널 내 `⟳` / `Cmd+Shift+R`로 즉시 재로드할 수 있습니다.
+- AE 패널 테마 밝기·강조 색상을 자동 반영하고, 패널 내 사운드 미리듣기(`▶`), 컴포지션 길이 초과 경고, `window.cep.fs` 기반 프리셋 JSON 입출력, 기존 `app.settings` 1회 자동 마이그레이션을 추가했습니다.
+
+### 호스트 성능·정확도 개선 (`host/moatype-host.jsx`)
+- `writeScheduledText`: 템플릿 서식을 1회 적용한 뒤 `setValuesAtTimes` 배치 API로 키프레임을 일괄 삽입하고 불필요한 반복 Hold 보간 호출을 줄였습니다.
+- `applyCursorToLayer`: `MOATYPE_START` 마커를 원시 `comp.time` 대신 프레임 정렬된 `scheduled[0].time`으로 맞췄습니다.
+- `applyAudioLayerSettings`: `stretch`를 `startTime`/`inPoint`보다 먼저 설정해 피치 변조 시 오디오 시작점이 어긋나지 않도록 보완했습니다.
+- `updateAudioForLayer`: `soundComp.comment`에 사운드 파일 시그니처(`|sig:...`)를 기록해 `옵션 반영` 시 경로가 바뀐 경우 기존 `soundComp` 내부 사운드 이벤트를 교체 재빌드합니다.
+- 프로젝트 패널 내 새로 임포트한 사운드 푸티지도 `MoaType Sounds` 폴더로 정리하고, 1회 푸티지 캐시 조회로 중복 탐색을 줄였습니다.
+
+---
+
 ## 2026-12-02 — MoaType 리브랜딩 및 안정화 (v1.1.0)
 
 ### 리브랜딩 및 호환성

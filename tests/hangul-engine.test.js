@@ -157,4 +157,27 @@ for (const badJson of [
   assert.throws(() => core.parseJson(badJson), /Invalid JSON/);
 }
 
-console.log('hangul-engine: representative cases, 11,172 syllables, transitions, grapheme clusters, frame alignment, and JSON passed');
+// Composing state tracking for IME invert block cursor
+assert.deepStrictEqual(
+  Array.from(core.buildEvents('한글'), (e) => e.composing),
+  [true, true, true, true, true, true]
+);
+assert.deepStrictEqual(
+  Array.from(core.buildEvents('한 글'), (e) => e.composing),
+  [true, true, true, false, true, true, true]
+);
+assert.deepStrictEqual(
+  Array.from(core.buildEvents('한A'), (e) => e.composing),
+  [true, true, true, false]
+);
+assert.deepStrictEqual(
+  Array.from(core.buildEvents('한\n글'), (e) => e.composing),
+  [true, true, true, false, true, true, true]
+);
+const scheduledComposing = core.schedule(core.buildEvents('한 글'), { fps: 30, preset: 'uniform' });
+assert.deepStrictEqual(
+  Array.from(scheduledComposing, (e) => e.composing),
+  [true, true, true, false, true, true, true]
+);
+
+console.log('hangul-engine: representative cases, 11,172 syllables, transitions, grapheme clusters, frame alignment, composing state, and JSON passed');

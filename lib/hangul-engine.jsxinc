@@ -161,6 +161,7 @@
     };
 
     Composer.prototype.text = function () { return this.committed + this.bufferText(); };
+    Composer.prototype.isComposing = function () { return this.l !== null; };
     Composer.prototype.commitBuffer = function () {
         this.committed += this.bufferText();
         this.l = null; this.v = null; this.t = null;
@@ -247,6 +248,7 @@
                 text: visible,
                 input: inputs[i].value,
                 category: categoryFor(inputs[i]),
+                composing: composer.isComposing(),
                 unitStart: inputs[i].unitStart,
                 sourceIndex: inputs[i].sourceIndex
             });
@@ -347,6 +349,7 @@
                 text: events[i].text,
                 input: events[i].input,
                 category: events[i].category,
+                composing: !!events[i].composing,
                 time: frameIndex / fps
             });
         }
@@ -574,8 +577,8 @@
         return "null";
     }
 
-    root.MoaTypeCore = {
-        version: "1.1.0",
+    var coreApi = {
+        version: "1.2.0",
         buildEvents: buildEvents,
         toPhysicalInputs: toPhysicalInputs,
         schedule: schedule,
@@ -584,4 +587,9 @@
         parseJson: parseJson,
         stringifyJson: stringifyJson
     };
+
+    root.MoaTypeCore = coreApi;
+    if (typeof $ !== "undefined" && $ && $.global) {
+        $.global.MoaTypeCore = coreApi;
+    }
 }(this));

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoaType</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn is-active" type="button" data-tab="typing" role="tab" aria-selected="true" data-i18n="tab.typing">타이핑</button>
+      <button class="tab-btn" type="button" data-tab="sound" role="tab" aria-selected="false">
+        <span data-i18n="tab.sound">사운드</span>
+        <span id="soundTabBadge" class="tab-badge is-on">ON</span>
+      </button>
+      <button class="tab-btn" type="button" data-tab="info" role="tab" aria-selected="false">
+        <span data-i18n="tab.info">정보</span>
+        <span id="infoUpdateDot" class="tab-update-dot hidden" aria-hidden="true"></span>
+      </button>
+    </nav>
+
+    <main class="tab-panels">
+      <section class="tab-panel is-active" data-panel="typing">
+        <div class="field-block">
+          <div class="field-row">
+            <label class="field-label" for="presetSelect" data-i18n="label.preset">프리셋</label>
+            <div class="field-control">
+              <select id="presetSelect">
+                <option value="0" data-i18n="preset.0.name">균등</option>
+                <option value="1" data-i18n="preset.1.name">일반적인 타이핑</option>
+                <option value="2" selected data-i18n="preset.2.name">자연스러운</option>
+                <option value="3" data-i18n="preset.3.name">신중한 타이핑</option>
+                <option value="4" data-i18n="preset.4.name">독수리타법</option>
+                <option value="5" data-i18n="preset.5.name">빠른 채팅</option>
+              </select>
+            </div>
+          </div>
+          <p class="preset-desc" id="presetDesc">연속 입력 흐름에 일부 어절 끝만 자연스러운 호흡</p>
+        </div>
+
+        <div class="speed-field">
+          <div class="speed-header">
+            <label class="field-label" for="speedInput" data-i18n="label.speed">속도 배율</label>
+            <div class="speed-value-group">
+              <span id="speedModeBadge" class="speed-badge is-normal">기본</span>
+              <input id="speedInput" class="num-compact" type="number" min="0.1" max="10" step="0.05" value="1" />
+              <span class="unit-suffix">×</span>
+            </div>
+          </div>
+          <div class="speed-slider-wrap">
+            <span class="speed-center-mark" aria-hidden="true"></span>
+            <input id="speedSlider" type="range" min="-100" max="100" step="1" value="0" aria-label="속도 배율 슬라이더" data-i18n-aria="aria.speedSlider" />
+          </div>
+          <div class="speed-scale">
+            <button id="speedSlowBtn" class="speed-scale-btn" type="button" title="0.5× (2배 느리게)" data-i18n="speed.scaleSlow" data-i18n-title="speed.scaleSlowTitle">◀ 느리게</button>
+            <button id="speedResetBtn" class="speed-scale-btn is-center" type="button" title="기본 속도(1×)로 초기화" data-i18n="speed.scaleReset" data-i18n-title="speed.scaleResetTitle">1× 기본</button>
+            <button id="speedFastBtn" class="speed-scale-btn" type="button" title="2× (2배 빠르게)" data-i18n="speed.scaleFast" data-i18n-title="speed.scaleFastTitle">빠르게 ▶</button>
+          </div>
+        </div>
+
+        <div class="field-block">
+          <div class="field-row">
+            <span class="field-label" data-i18n="label.cursor">커서</span>
+            <div class="field-control">
+              <div id="cursorStyleGroup" class="seg-group" role="radiogroup" aria-label="커서 모양" data-i18n-aria="aria.cursorShape">
+                <button class="seg-btn is-active" type="button" role="radio" aria-checked="true" data-cursor-style="0" data-i18n="cursor.none">없음</button>
+                <button class="seg-btn" type="button" role="radio" aria-checked="false" data-cursor-style="1" title="막대 |" data-i18n-title="cursor.barTitle">|</button>
+                <button class="seg-btn" type="button" role="radio" aria-checked="false" data-cursor-style="2" title="반전 블록 ▌" data-i18n-title="cursor.blockTitle">▌</button>
+                <button class="seg-btn" type="button" role="radio" aria-checked="false" data-cursor-style="3" title="밑줄 _" data-i18n-title="cursor.underTitle">_</button>
+                <button class="seg-btn" type="button" role="radio" aria-checked="false" data-cursor-style="4" data-i18n="cursor.custom">직접</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="customCursorRow" class="field-row hidden">
+            <label class="field-label" for="customCursorInput" data-i18n="label.customCursor">사용자 기호</label>
+            <div class="field-control">
+              <input id="customCursorInput" type="text" placeholder="예: ◀ 또는 _>" data-i18n-placeholder="cursor.customPlaceholder" />
+            </div>
+          </div>
+
+          <div id="cursorDetails" class="sub-card hidden">
+            <div class="cursor-details-grid">
+              <div class="sub-col sub-col-hz">
+                <label class="sub-label" for="blinkHzInput" data-i18n="label.blinkHz">깜빡임(Hz)</label>
+                <input id="blinkHzInput" type="number" min="0.1" max="20" step="0.1" value="2" />
+              </div>
+              <div class="sub-col">
+                <label class="sub-label" for="cursorDuringSelect" data-i18n="label.cursorDuring">입력 중</label>
+                <select id="cursorDuringSelect">
+                  <option value="0" selected data-i18n="cursor.during.0">깜빡임</option>
+                  <option value="1" data-i18n="cursor.during.1">항상 표시</option>
+                </select>
+              </div>
+              <div class="sub-col sub-col-wide">
+                <label class="sub-label" for="cursorAfterSelect" data-i18n="label.cursorAfter">종료 후</label>
+                <select id="cursorAfterSelect">
+                  <option value="0" selected data-i18n="cursor.after.0">숨김</option>
+                  <option value="1" data-i18n="cursor.after.1">고정</option>
+                  <option value="2" data-i18n="cursor.after.2">계속 깜빡임</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <details id="rhythmDetails" class="accordion">
+          <summary class="accordion-summary">
+            <span data-i18n="label.rhythm">리듬 세부 설정</span>
+            <span id="rhythmSummary" class="accordion-meta">편차 15% · 시드 #1</span>
+          </summary>
+          <div class="accordion-body">
+            <div class="field-row">
+              <label class="field-label" for="jitterInput" data-i18n="label.jitter">랜덤 편차</label>
+              <div class="field-control">
+                <input id="jitterSlider" type="range" min="0" max="100" step="1" value="15" />
+                <input id="jitterInput" class="num-compact" type="number" min="0" max="100" step="1" value="15" />
+                <span class="unit-suffix">%</span>
+              </div>
+            </div>
+            <p class="hint hidden" id="uniformJitterHint" data-i18n="rhythm.uniformHint">균등 프리셋은 편차와 리듬 섞기를 무시합니다.</p>
+            <div class="field-row">
+              <label class="field-label" for="seedInput" data-i18n="label.seed">변화 패턴</label>
+              <div class="field-control">
+                <button id="newSeedBtn" class="btn btn-sm btn-grow" type="button" data-i18n="rhythm.newSeed">리듬 다시 섞기</button>
+                <input id="seedInput" class="num-compact" type="number" min="1" max="2147483647" step="1" value="1" title="재현용 패턴 번호(시드)" data-i18n-title="rhythm.seedTitle" />
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="tab-panel" data-panel="sound" id="soundPanel">
+        <label class="sound-toggle-bar">
+          <input id="soundEnabledCheck" type="checkbox" checked />
+          <span class="sound-toggle-title" data-i18n="sound.toggleTitle">키보드 사운드 사용</span>
+          <span class="sound-toggle-hint" data-i18n="sound.toggleHint">생성 시 오디오 프리컴프 추가</span>
+        </label>
+
+        <div id="soundBody" class="sound-body">
+          <div class="field-block">
+            <div id="soundPresetGroup" class="seg-group" role="radiogroup" aria-label="사운드 프리셋" data-i18n-aria="aria.soundPreset">
+              <button class="seg-btn" type="button" role="radio" aria-checked="false" data-sound-preset="typewriter" data-i18n="soundPreset.typewriter">타자기</button>
+              <button class="seg-btn is-active" type="button" role="radio" aria-checked="true" data-sound-preset="mechanical" data-i18n="soundPreset.mechanical">기계식</button>
+              <button class="seg-btn" type="button" role="radio" aria-checked="false" data-sound-preset="iphone" data-i18n="soundPreset.iphone">아이폰</button>
+              <button class="seg-btn" type="button" role="radio" aria-checked="false" data-sound-preset="laptop" data-i18n="soundPreset.laptop">노트북</button>
+              <button class="seg-btn" type="button" role="radio" aria-checked="false" data-sound-preset="custom" data-i18n="soundPreset.custom">커스텀</button>
+            </div>
+          </div>
+
+          <div id="soundPresetPreviewCard" class="sub-card preset-preview-card">
+            <div class="preset-preview-desc" id="soundPresetDesc">묵직한 타건감과 깊은 스태빌라이저 사운드</div>
+            <div class="preset-preview-actions">
+              <button class="btn btn-sm preset-audition-btn" type="button" data-preset-preview="normal" data-i18n="sound.previewNormal">일반 키 ▶</button>
+              <button class="btn btn-sm preset-audition-btn" type="button" data-preset-preview="space" data-i18n="sound.previewSpace">Space ▶</button>
+              <button class="btn btn-sm preset-audition-btn" type="button" data-preset-preview="enter" data-i18n="sound.previewEnter">Enter ▶</button>
+            </div>
+          </div>
+
+          <div id="customSoundList" class="sound-list hidden">
+            <div class="sound-row">
+              <span class="sound-label" data-i18n="sound.slot.key1">일반 1</span>
+              <button type="button" class="sound-chip is-empty" id="soundChip_key1" data-sound-slot="key1">미지정</button>
+              <button class="icon-btn icon-btn-sm preview-btn" type="button" data-sound-slot="key1" title="미리듣기" data-i18n-title="sound.previewTitle">▶</button>
+              <button class="btn btn-sm browse-btn" type="button" data-sound-slot="key1" data-i18n="sound.browse">선택</button>
+              <button class="icon-btn icon-btn-sm clear-btn" type="button" data-sound-slot="key1" title="비우기" data-i18n-title="sound.clearTitle">×</button>
+            </div>
+
+            <div class="sound-row">
+              <span class="sound-label" data-i18n="sound.slot.key2">일반 2</span>
+              <button type="button" class="sound-chip is-empty" id="soundChip_key2" data-sound-slot="key2">미지정</button>
+              <button class="icon-btn icon-btn-sm preview-btn" type="button" data-sound-slot="key2" title="미리듣기" data-i18n-title="sound.previewTitle">▶</button>
+              <button class="btn btn-sm browse-btn" type="button" data-sound-slot="key2" data-i18n="sound.browse">선택</button>
+              <button class="icon-btn icon-btn-sm clear-btn" type="button" data-sound-slot="key2" title="비우기" data-i18n-title="sound.clearTitle">×</button>
+            </div>
+
+            <div class="sound-row">
+              <span class="sound-label" data-i18n="sound.slot.key3">일반 3</span>
+              <button type="button" class="sound-chip is-empty" id="soundChip_key3" data-sound-slot="key3">미지정</button>
+              <button class="icon-btn icon-btn-sm preview-btn" type="button" data-sound-slot="key3" title="미리듣기" data-i18n-title="sound.previewTitle">▶</button>
+              <button class="btn btn-sm browse-btn" type="button" data-sound-slot="key3" data-i18n="sound.browse">선택</button>
+              <button class="icon-btn icon-btn-sm clear-btn" type="button" data-sound-slot="key3" title="비우기" data-i18n-title="sound.clearTitle">×</button>
+            </div>
+
+            <div class="sound-row">
+              <span class="sound-label" data-i18n="sound.slot.space">Space</span>
+              <button type="button" class="sound-chip is-empty" id="soundChip_space" data-sound-slot="space">미지정</button>
+              <button class="icon-btn icon-btn-sm preview-btn" type="button" data-sound-slot="space" title="미리듣기" data-i18n-title="sound.previewTitle">▶</button>
+              <button class="btn btn-sm browse-btn" type="button" data-sound-slot="space" data-i18n="sound.browse">선택</button>
+              <button class="icon-btn icon-btn-sm clear-btn" type="button" data-sound-slot="space" title="비우기" data-i18n-title="sound.clearTitle">×</button>
+            </div>
+
+            <div class="sound-row">
+              <span class="sound-label" data-i18n="sound.slot.enter">Enter</span>
+              <button type="button" class="sound-chip is-empty" id="soundChip_enter" data-sound-slot="enter">미지정</button>
+              <button class="icon-btn icon-btn-sm preview-btn" type="button" data-sound-slot="enter" title="미리듣기" data-i18n-title="sound.previewTitle">▶</button>
+              <button class="btn btn-sm browse-btn" type="button" data-sound-slot="enter" data-i18n="sound.browse">선택</button>
+              <button class="icon-btn icon-btn-sm clear-btn" type="button" data-sound-slot="enter" title="비우기" data-i18n-title="sound.clearTitle">×</button>
+            </div>
+          </div>
+
+          <div class="sub-card">
+            <div class="field-row">
+              <label class="field-label" for="volumeDbInput" data-i18n="label.volume">볼륨</label>
+              <div class="field-control">
+                <input id="volumeSlider" type="range" min="-36" max="12" step="0.5" value="-6" />
+                <input id="volumeDbInput" class="num-compact" type="number" min="-96" max="24" step="0.5" value="-6" />
+                <span class="unit-suffix">dB</span>
+              </div>
+            </div>
+            <div class="field-row">
+              <label class="field-label" for="pitchCentsInput" data-i18n="label.pitch">피치 편차</label>
+              <div class="field-control">
+                <input id="pitchSlider" type="range" min="0" max="100" step="1" value="0" />
+                <input id="pitchCentsInput" class="num-compact" type="number" min="0" max="1200" step="1" value="0" />
+                <span class="unit-suffix">c</span>
+              </div>
+            </div>
+          </div>
+          <p class="hint" data-i18n="sound.hint">일반 키 3종은 입력마다 무작위 교대 · 미리듣기는 WAV/MP3/M4A 지원</p>
+        </div>
+      </section>
+
+      <section class="tab-panel info-panel" data-panel="info" id="infoPanel">
+        <div class="info-center">
+          <div class="info-hero">
+            <h1 class="info-title">MoaType</h1>
+            <span id="appVersionBadge" class="badge info-version-badge">v1.2.0</span>
+            <div class="info-author">by Hwipping</div>
+          </div>
+
+          <div class="info-update-box">
+            <p id="updateStatusText" class="info-update-status">GitHub 릴리즈에서 최신 버전을 확인합니다.</p>
+            <div class="info-update-actions">
+              <button id="applyUpdateBtn" class="btn btn-primary info-update-btn" type="button" disabled data-i18n="info.updateBtn">업데이트</button>
+              <button id="checkUpdateBtn" class="icon-btn info-refresh-btn" type="button" title="업데이트 확인" aria-label="업데이트 확인" data-i18n-title="info.checkTitle" data-i18n-aria="info.checkTitle">↻</button>
+            </div>
+          </div>
+
+          <button id="githubLinkBtn" class="info-link-btn" type="button" title="https://github.com/Hwipping/moatype-ae-script">github.com/Hwipping/moatype-ae-script ↗</button>
+        </div>
+
+        <div class="info-bottom">
+          <div class="lang-menu-wrap">
+            <button id="languageBtn" class="lang-select-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="언어 선택" data-i18n-aria="aria.language">
+              <span id="languageBtnLabel">한국어</span>
+              <span class="lang-select-caret" aria-hidden="true">▾</span>
+            </button>
+            <div id="languageMenu" class="dropdown-menu lang-dropdown-menu hidden" role="listbox" aria-label="언어 선택" data-i18n-aria="aria.language">
+              <button class="dropdown-item lang-option is-selected" type="button" role="option" aria-selected="true" data-lang="ko">한국어</button>
+              <button class="dropdown-item lang-option" type="button" role="option" aria-selected="false" data-lang="en">English</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-actions" id="footerActions">
+      <section class="context-card" id="contextCard">
+        <div class="context-top">
+          <div class="context-main">
+            <span class="status-dot" id="contextDot"></span>
+            <span class="context-label" id="contextLabel">After Effects 컨텍스트 확인 중...</span>
+          </div>
+          <div class="context-badges">
+            <span class="badge hidden" id="fpsBadge">30fps</span>
+            <span class="badge is-accent hidden" id="generatedBadge">MoaType</span>
+            <button id="refreshContextBtn" class="icon-btn icon-btn-sm" type="button" title="선택 레이어 새로고침" data-i18n-title="context.refreshTitle">↻</button>
+          </div>
+        </div>
+        <div class="context-bottom">
+          <div class="estimate-main" id="estimateText">텍스트 레이어를 선택하면 입력 수와 예상 길이를 계산합니다.</div>
+          <div class="estimate-warn hidden" id="estimateWarn"></div>
+        </div>
+      </section>
+      <div class="status-bar" id="statusBar">준비됨</div>
+      <div class="actions-row">
+        <button id="generateBtn" class="btn btn-primary" type="button">생성</button>
+        <button id="applyBtn" class="btn btn-secondary" type="button">옵션 반영</button>
+        <div class="footer-menu-wrap">
+          <button id="moreMenuBtn" class="icon-btn action-menu-btn" type="button" title="프리셋 · 패널 메뉴" aria-haspopup="true" aria-expanded="false" data-i18n-title="menu.moreTitle">⋯</button>
+          <div id="moreMenu" class="dropdown-menu dropdown-menu-up hidden" role="menu">
+            <button id="exportPresetBtn" class="dropdown-item" type="button" role="menuitem" data-i18n="menu.export">프리셋 내보내기 (.json)</button>
+            <button id="importPresetBtn" class="dropdown-item" type="button" role="menuitem" data-i18n="menu.import">프리셋 불러오기 (.json)</button>
+            <div class="dropdown-divider" role="separator"></div>
+            <button id="reloadExtBtn" class="dropdown-item" type="button" role="menuitem" data-i18n="menu.reload">패널 새로고침 (Cmd+Shift+R)</button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="../lib/hangul-engine.jsxinc"></script>
+  <script src="./cep-bridge.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

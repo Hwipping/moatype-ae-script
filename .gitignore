@@ -2,3 +2,6 @@
 _Aep/
 *.aep
 node_modules/
+*.zxp
+*.p12
+dist/
