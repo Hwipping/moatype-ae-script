@@ -235,6 +235,17 @@ body {
   border-color: var(--border);
 }
 
+.tab-btn-icon {
+  flex: 0 0 32px;
+  width: 32px;
+  padding: 0;
+  position: relative;
+}
+
+.tab-icon {
+  display: block;
+}
+
 .tab-badge {
   padding: 0 5px;
   border-radius: 3px;
@@ -253,11 +264,13 @@ body {
 }
 
 .tab-update-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--accent);
-  flex-shrink: 0;
 }
 
 .tab-panels {
