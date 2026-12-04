@@ -499,11 +499,13 @@ function createMockEnv(options) {
     }
   };
 
+  const fileAliasMap = opts.fileAliasMap || {};
+
   class MockFile {
     constructor(filePath) {
       this.fsName = String(filePath);
       this.name = path.basename(this.fsName);
-      this.exists = existingFiles.has(this.fsName);
+      this.exists = existingFiles.has(this.fsName) || Object.prototype.hasOwnProperty.call(fileAliasMap, this.fsName);
       this.modified = new Date(1700000000000);
     }
     get parent() {
@@ -528,19 +530,23 @@ function createMockEnv(options) {
     ParagraphJustification,
     encodeURIComponent,
     decodeURIComponent,
+    decodeURI,
     alert(msg) { alerts.push(String(msg)); },
     $: {
-      fileName: HOST_PATH,
+      fileName: opts.initialFileName !== undefined ? opts.initialFileName : HOST_PATH,
       global: null,
       evalFile(fileObj) {
-        const code = fs.readFileSync(fileObj.fsName, 'utf8');
+        const mappedPath = fileAliasMap[fileObj.fsName] || fileObj.fsName;
+        const code = fs.readFileSync(mappedPath, 'utf8');
         vm.runInContext(code, sandbox);
       }
     }
   };
   sandbox.$.global = sandbox;
   vm.createContext(sandbox);
-  vm.runInContext(fs.readFileSync(ENGINE_PATH, 'utf8'), sandbox);
+  if (!opts.skipEnginePreload) {
+    vm.runInContext(fs.readFileSync(ENGINE_PATH, 'utf8'), sandbox);
+  }
   vm.runInContext(fs.readFileSync(HOST_PATH, 'utf8'), sandbox);
 
   function call(action, payload) {
@@ -972,4 +978,45 @@ function createMockEnv(options) {
   }
 }
 
-console.log('host-logic: marker-driven text, IME invert cursor precomp, 1:1 audio marker sync, legacy upgrade, WAV assets, and Chromium 88 checks passed');
+// 8. Windows & macOS CEP extension path normalization and lazy host->engine loading
+{
+  const bridgeSandbox = { window: null };
+  bridgeSandbox.window = bridgeSandbox;
+  vm.createContext(bridgeSandbox);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'client', 'cep-bridge.js'), 'utf8'), bridgeSandbox);
+
+  const norm = bridgeSandbox.MoaTypeCep.normalizeExtPath;
+  assert.strictEqual(
+    norm('file:///C:/Program%20Files%20(x86)/Common%20Files/Adobe/CEP/extensions/com.moatype.panel'),
+    'C:/Program Files (x86)/Common Files/Adobe/CEP/extensions/com.moatype.panel'
+  );
+  assert.strictEqual(
+    norm('C:\\Program Files (x86)\\Common Files\\Adobe\\CEP\\extensions\\com.moatype.panel\\'),
+    'C:/Program Files (x86)/Common Files/Adobe/CEP/extensions/com.moatype.panel'
+  );
+  assert.strictEqual(
+    norm('C:\\Users\\홍길동\\AppData\\Roaming\\Adobe\\CEP\\extensions\\com.moatype.panel'),
+    'C:/Users/홍길동/AppData/Roaming/Adobe/CEP/extensions/com.moatype.panel'
+  );
+  assert.strictEqual(
+    norm('file:///Users/test/Library/Application%20Support/Adobe/CEP/extensions/com.moatype.panel/'),
+    '/Users/test/Library/Application Support/Adobe/CEP/extensions/com.moatype.panel'
+  );
+
+  const winEngineForward = 'C:/Program Files (x86)/Common Files/Adobe/CEP/extensions/com.moatype.panel/lib/hangul-engine.jsxinc';
+  for (const winExtPath of [
+    'C:\\Program Files (x86)\\Common Files\\Adobe\\CEP\\extensions\\com.moatype.panel',
+    'file:///C:/Program%20Files%20(x86)/Common%20Files/Adobe/CEP/extensions/com.moatype.panel'
+  ]) {
+    const winEnv = createMockEnv({
+      skipEnginePreload: true,
+      initialFileName: '',
+      fileAliasMap: { [winEngineForward]: ENGINE_PATH }
+    });
+    const res = JSON.parse(winEnv.sandbox.MoaTypeHost.dispatch('getContext', JSON.stringify({ extPath: winExtPath })));
+    assert.strictEqual(res.ok, true, `Expected Windows extPath lookup to succeed for ${winExtPath}: ${res.error}`);
+    assert.strictEqual(res.data.hasComp, false);
+  }
+}
+
+console.log('host-logic: marker-driven text, IME invert cursor precomp, 1:1 audio marker sync, legacy upgrade, WAV assets, Chromium 88, and Windows path checks passed');

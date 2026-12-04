@@ -6,9 +6,16 @@
     }
 
     function normalizeExtPath(raw) {
-        var str = String(raw || "");
+        var str = String(raw || "").trim();
         if (str.indexOf("file://") === 0) {
-            str = decodeURIComponent(str.slice(7));
+            str = str.slice(7);
+            try {
+                str = decodeURIComponent(str);
+            } catch (ignoreDecode) {}
+        }
+        str = str.replace(/\\/g, "/");
+        if (/^\/+[A-Za-z]:\//.test(str)) {
+            str = str.replace(/^\/+/, "");
         }
         return str.replace(/\/+$/, "");
     }
@@ -324,6 +331,7 @@
 
     global.MoaTypeCep = {
         isCep: isCep,
+        normalizeExtPath: normalizeExtPath,
         getExtensionPath: getExtensionPath,
         evalScript: evalScript,
         callHost: callHost,

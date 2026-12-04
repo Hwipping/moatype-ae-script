@@ -28,7 +28,7 @@
 
 #### 방법 1. ZXP 설치 프로그램 사용 (권장)
 
-아래 ZXP 설치 도구 중 하나를 설치해 실행한 뒤, 다운로드한 `MoaType-1.3.0.zxp` 파일을 창에 드래그 앤 드롭(또는 더블클릭)합니다.
+아래 ZXP 설치 도구 중 하나를 설치해 실행한 뒤, 다운로드한 `MoaType-1.3.1.zxp` 파일을 창에 드래그 앤 드롭(또는 더블클릭)합니다.
 
 - **[aescripts + aeplugins ZXP/UXP Installer](https://aescripts.com/learn/zxp-installer/)** (권장 · macOS / Windows)
 - **[Anastasiy's Extension Manager](https://install.anastasiy.com/)** (macOS / Windows)
@@ -38,7 +38,7 @@
 
 #### 방법 2. 수동 압축 해제 설치
 
-1. 다운로드한 `MoaType-1.3.0.zxp` 파일의 확장자를 `.zip`으로 변경하고 압축을 풉니다. (`META-INF/signatures.xml` 포함 전체 유지)
+1. 다운로드한 `MoaType-1.3.1.zxp` 파일의 확장자를 `.zip`으로 변경하고 압축을 풉니다. (`META-INF/signatures.xml` 포함 전체 유지)
 2. 압축을 푼 폴더 이름을 `com.moatype.panel`로 지정하고 아래 경로에 복사합니다.
    - **macOS (현재 사용자)**: `~/Library/Application Support/Adobe/CEP/extensions/com.moatype.panel`
    - **macOS (전체 사용자)**: `/Library/Application Support/Adobe/CEP/extensions/com.moatype.panel`
@@ -103,7 +103,7 @@ Download the latest `.zxp` package from [GitHub Releases](https://github.com/Hwi
 
 #### Method 1. ZXP Installer App (Recommended)
 
-Install and open one of the ZXP installer utilities below, then drag and drop `MoaType-1.3.0.zxp` into the window (or double-click on Windows):
+Install and open one of the ZXP installer utilities below, then drag and drop `MoaType-1.3.1.zxp` into the window (or double-click on Windows):
 
 - **[aescripts + aeplugins ZXP/UXP Installer](https://aescripts.com/learn/zxp-installer/)** (Recommended · macOS / Windows)
 - **[Anastasiy's Extension Manager](https://install.anastasiy.com/)** (macOS / Windows)
@@ -113,7 +113,7 @@ Restart After Effects and open **Window > Extensions > MoaType**.
 
 #### Method 2. Manual Zip Extraction
 
-1. Rename `MoaType-1.3.0.zxp` to `MoaType-1.3.0.zip` and extract the archive (keep `META-INF/signatures.xml` intact).
+1. Rename `MoaType-1.3.1.zxp` to `MoaType-1.3.1.zip` and extract the archive (keep `META-INF/signatures.xml` intact).
 2. Place the extracted folder named `com.moatype.panel` into your Adobe CEP extensions directory:
    - **macOS (Current user)**: `~/Library/Application Support/Adobe/CEP/extensions/com.moatype.panel`
    - **macOS (System-wide)**: `/Library/Application Support/Adobe/CEP/extensions/com.moatype.panel`

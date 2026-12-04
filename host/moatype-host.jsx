@@ -8,6 +8,7 @@
     var TAG = "MOATYPE|";
     var LEGACY_TAG = "KTYPE|";
     var PRESET_KEYS = ["uniform", "standard", "natural", "deliberate", "hunt", "fast"];
+    var HOST_FILE_NAME = (typeof $.fileName === "string" && $.fileName) ? $.fileName : "";
 
     function escapeJsonFallback(str) {
         return String(str)
@@ -31,19 +32,62 @@
         return "{\"ok\":false,\"error\":\"" + escapeJsonFallback(dataOrError) + "\"}";
     }
 
-    function resolveRepoPath(relativePath, extPath) {
+    function normalizeBasePath(raw) {
+        var str = String(raw || "").replace(/^\s+|\s+$/g, "");
+        if (str.indexOf("file://") === 0) {
+            str = str.slice(7);
+            try {
+                str = decodeURI(str);
+            } catch (ignoreDecode) {}
+        }
+        str = str.replace(/\\/g, "/");
+        if (/^\/+[A-Za-z]:\//.test(str)) {
+            str = str.replace(/^\/+/, "");
+        }
+        return str.replace(/\/+$/, "");
+    }
+
+    function tryResolveFromHostFile(fileName, relativePath) {
         var hostFile;
+        var baseDir;
         var candidate;
-        if (typeof $.fileName === "string" && $.fileName) {
-            hostFile = new File($.fileName);
-            if (hostFile.parent && hostFile.parent.parent) {
-                candidate = new File(hostFile.parent.parent.fsName + "/" + relativePath);
+        var baseFs;
+        var baseFull;
+        if (!fileName) { return null; }
+        try {
+            hostFile = new File(fileName);
+            baseDir = (hostFile.parent && hostFile.parent.parent) ? hostFile.parent.parent : null;
+            if (!baseDir) { return null; }
+            baseFs = baseDir.fsName ? normalizeBasePath(baseDir.fsName) : "";
+            if (baseFs) {
+                candidate = new File(baseFs + "/" + relativePath);
                 if (candidate.exists) { return candidate; }
             }
+            baseFull = baseDir.fullName ? normalizeBasePath(baseDir.fullName) : "";
+            if (baseFull && baseFull !== baseFs) {
+                candidate = new File(baseFull + "/" + relativePath);
+                if (candidate.exists) { return candidate; }
+            }
+        } catch (ignoreHostPath) {}
+        return null;
+    }
+
+    function resolveRepoPath(relativePath, extPath) {
+        var resolved;
+        var base;
+        var candidate;
+        resolved = tryResolveFromHostFile(HOST_FILE_NAME, relativePath);
+        if (resolved) { return resolved; }
+        if (typeof $.fileName === "string" && $.fileName && $.fileName !== HOST_FILE_NAME) {
+            resolved = tryResolveFromHostFile($.fileName, relativePath);
+            if (resolved) { return resolved; }
         }
         if (extPath) {
-            candidate = new File(String(extPath).replace(/\/+$/, "") + "/" + relativePath);
-            if (candidate.exists) { return candidate; }
+            base = normalizeBasePath(extPath);
+            if (base) {
+                candidate = new File(base + "/" + relativePath);
+                if (candidate.exists) { return candidate; }
+            }
         }
         return null;
     }
@@ -1958,8 +2002,11 @@
         if (coreErr) {
             if (payloadJson && typeof MoaTypeCore === "undefined") {
                 try {
-                    var match = String(payloadJson).match(/\"extPath\"\s*:\s*\"([^\"]+)\"/);
-                    if (match && match[1]) { coreErr = ensureCore(match[1]); }
+                    var match = String(payloadJson).match(/\"extPath\"\s*:\s*\"((?:\\.|[^\"\\])*)\"/);
+                    if (match && match[1]) {
+                        var rawExtPath = match[1].replace(/\\\//g, "/").replace(/\\\\/g, "\\");
+                        coreErr = ensureCore(rawExtPath);
+                    }
                 } catch (ignoreMatch) {}
             }
             if (coreErr) { return encodeResponse(false, coreErr); }
@@ -1984,7 +2031,7 @@
     }
 
     var hostApi = {
-        version: "1.3.0",
+        version: "1.3.1",
         dispatch: dispatch,
         reload: reload
     };

@@ -3,7 +3,7 @@
 
     var STORAGE_KEY = "moatype.settings.v2";
     var LANG_STORAGE_KEY = "moatype.lang.v1";
-    var APP_VERSION = "1.3.0";
+    var APP_VERSION = "1.3.1";
     var GITHUB_REPO_URL = "https://github.com/Hwipping/moatype-ae-script";
     var GITHUB_RELEASES_API = "https://api.github.com/repos/Hwipping/moatype-ae-script/releases/latest";
     var PRESET_KEYS = ["uniform", "standard", "natural", "deliberate", "hunt", "fast"];
